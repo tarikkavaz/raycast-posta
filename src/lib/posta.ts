@@ -27,7 +27,8 @@ async function findPosta(): Promise<InstalledPosta | undefined> {
   // Prefer the installed app over build products that Spotlight also finds.
   const app =
     copies.find((c) => c.path.replace(/\/$/, "") === "/Applications/Posta.app") ??
-    copies.find((c) => /\/Applications\//.test(c.path)) ??
+    // Only a top-level Applications folder: Xcode archives also contain ".../Products/Applications/Posta.app".
+    copies.find((c) => /^(\/Users\/[^/]+)?\/Applications\/[^/]+\.app\/?$/.test(c.path)) ??
     copies[0];
   const { stdout } = await execFileAsync("/usr/bin/plutil", [
     "-extract",

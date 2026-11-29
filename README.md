@@ -1,6 +1,6 @@
 # Posta
 
-Search and open your mail in Posta, a Gmail client for macOS, from Raycast.
+Search and open your mail in [Posta](https://tarik.kavaz.org/apps/posta/), a free Gmail client for macOS, from Raycast.
 
 ## Commands
 
@@ -11,7 +11,7 @@ Search and open your mail in Posta, a Gmail client for macOS, from Raycast.
 
 ## Requirements
 
-- Posta 0.2.6 or later, installed in `/Applications`, with at least one account that has synced.
+- Posta 0.2.6 or later, installed in `/Applications` or `~/Applications`, with at least one account that has synced. Download it from the [Posta page](https://tarik.kavaz.org/apps/posta/). Posta needs macOS 14 Sonoma or later.
 
 ## Preferences
 
