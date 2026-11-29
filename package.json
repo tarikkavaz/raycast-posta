@@ -25,14 +25,14 @@
       "name": "unread-mail",
       "title": "Unread Mail",
       "subtitle": "Posta",
-      "description": "List unread messages in your Posta inboxes.",
+      "description": "List unread conversations in your Posta inboxes.",
       "mode": "view"
     },
     {
       "name": "unread-menu-bar",
       "title": "Unread Mail in Menu Bar",
       "subtitle": "Posta",
-      "description": "Show the number of unread Inbox messages in the menu bar, with the latest ones a click away.",
+      "description": "Show the number of unread Inbox conversations in the menu bar, with the latest ones a click away.",
       "mode": "menu-bar",
       "interval": "5m"
     },

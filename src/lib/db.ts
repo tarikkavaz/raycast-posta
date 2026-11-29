@@ -32,6 +32,8 @@ export type MessageRow = {
   isUnread: number;
   isStarred: number;
   hasAttachments: number;
+  // Unread messages in the same conversation; only set by the unread (per-conversation) query.
+  threadUnreadCount?: number;
 };
 
 export type MessageFilter = {
@@ -61,17 +63,19 @@ function hasLabel(gmailLabelId: string): string {
     WHERE ml.message_id = m.id AND l.gmail_label_id = ${sqlString(gmailLabelId)})`;
 }
 
-// Posta hides trash, spam and drafts from its lists.
-const NOT_HIDDEN = `NOT EXISTS (SELECT 1 FROM message_labels ml JOIN labels l ON l.id = ml.label_id
-  WHERE ml.message_id = m.id AND l.gmail_label_id IN ('TRASH', 'SPAM', 'DRAFT'))`;
+function withoutLabels(gmailLabelIds: string[]): string {
+  return `NOT EXISTS (SELECT 1 FROM message_labels ml JOIN labels l ON l.id = ml.label_id
+  WHERE ml.message_id = m.id AND l.gmail_label_id IN (${gmailLabelIds.map(sqlString).join(", ")}))`;
+}
 
 function whereClause({ accountId, search, unreadInboxOnly, includeHiddenAccounts }: MessageFilter): string {
-  const conditions = [NOT_HIDDEN];
+  // Posta hides trash, spam and drafts from its lists; its unread count leaves out only spam and trash.
+  const conditions = [withoutLabels(unreadInboxOnly ? ["TRASH", "SPAM"] : ["TRASH", "SPAM", "DRAFT"])];
   if (accountId) {
     conditions.push(`m.account_id = ${sqlString(accountId)}`);
   } else if (unreadInboxOnly && !includeHiddenAccounts) {
     // Match Posta's All Inboxes and Dock badge, which leave out accounts excluded from the unified inbox.
-    // Posta counts messages (not threads) by is_unread. Posta profiles live in its UserDefaults and are not applied here.
+    // Posta profiles live in its UserDefaults and are not applied here.
     conditions.push("m.account_id IN (SELECT id FROM accounts WHERE include_in_unified_inbox = 1)");
   }
   if (unreadInboxOnly) {
@@ -87,18 +91,44 @@ function whereClause({ accountId, search, unreadInboxOnly, includeHiddenAccounts
   return conditions.join("\n  AND ");
 }
 
+const MESSAGE_COLUMNS = `m.id, m.account_id AS accountId, m.subject, m.sender_name AS senderName,
+  m.sender_email AS senderEmail, m.snippet, COALESCE(m.internal_date, m.date) AS sortDate, m.is_unread AS isUnread,
+  m.is_starred AS isStarred, m.has_attachments AS hasAttachments`;
+
 export function messagesQuery(filter: MessageFilter): string {
+  const limit = Math.max(1, Math.floor(filter.limit ?? 200));
+  if (filter.unreadInboxOnly) {
+    // One row per conversation (newest matching unread message), like Posta's unread count since 0.2.7.
+    // Gmail thread ids are per account, so a conversation is (account_id, gmail_thread_id).
+    return `
+SELECT * FROM (
+  SELECT ${MESSAGE_COLUMNS},
+    COUNT(*) OVER thread AS threadUnreadCount,
+    ROW_NUMBER() OVER (thread ORDER BY COALESCE(m.internal_date, m.date) DESC) AS threadRank
+  FROM messages m
+  WHERE ${whereClause(filter)}
+  WINDOW thread AS (PARTITION BY m.account_id, m.gmail_thread_id)
+)
+WHERE threadRank = 1
+ORDER BY sortDate DESC
+LIMIT ${limit}`;
+  }
   return `
-SELECT m.id, m.account_id AS accountId, m.subject, m.sender_name AS senderName, m.sender_email AS senderEmail,
-  m.snippet, COALESCE(m.internal_date, m.date) AS sortDate, m.is_unread AS isUnread, m.is_starred AS isStarred,
-  m.has_attachments AS hasAttachments
+SELECT ${MESSAGE_COLUMNS}
 FROM messages m
 WHERE ${whereClause(filter)}
 ORDER BY sortDate DESC
-LIMIT ${Math.max(1, Math.floor(filter.limit ?? 200))}`;
+LIMIT ${limit}`;
 }
 
+// Unread mode counts conversations, matching Posta's Dock badge since 0.2.7 (cached part only:
+// Posta also adds Gmail's count of unread conversations it never synced, which is not in the database).
 export function messageCountQuery(filter: MessageFilter): string {
+  if (filter.unreadInboxOnly) {
+    return `SELECT COUNT(*) AS count FROM (
+  SELECT DISTINCT m.account_id, m.gmail_thread_id FROM messages m WHERE ${whereClause(filter)}
+)`;
+  }
   return `SELECT COUNT(*) AS count FROM messages m WHERE ${whereClause(filter)}`;
 }
 

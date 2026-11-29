@@ -44,6 +44,8 @@ export function MessageList({ unreadInboxOnly, searchBarPlaceholder }: Props) {
     search: searchText,
     unreadInboxOnly,
     includeHiddenAccounts,
+    // Unread lists one row per conversation, so allow more rows to keep the list close to the count.
+    limit: unreadInboxOnly ? 1000 : 200,
   });
   const messages = useSQL<MessageRow>(DB_PATH, query, { execute: hasDatabase });
 
@@ -124,6 +126,12 @@ function MessageItem({ message, account, showAccount, showingDetail, onToggleDet
 
   const accessories: List.Item.Accessory[] = [];
   if (!showingDetail) {
+    if ((message.threadUnreadCount ?? 0) > 1) {
+      accessories.push({
+        text: String(message.threadUnreadCount),
+        tooltip: `${message.threadUnreadCount} unread messages in this conversation`,
+      });
+    }
     if (message.hasAttachments) accessories.push({ icon: Icon.Paperclip, tooltip: "Has attachments" });
     if (message.isStarred)
       accessories.push({ icon: { source: Icon.Star, tintColor: Color.Yellow }, tooltip: "Starred" });

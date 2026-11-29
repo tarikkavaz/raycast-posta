@@ -5,8 +5,8 @@ Search and open your mail in Posta, a Gmail client for macOS, from Raycast.
 ## Commands
 
 - **Search Mail**: search the mail Posta keeps on this Mac by subject, sender and preview text. Filter by account from the dropdown. Press Enter to open the message in Posta, or Cmd+Y to show a preview.
-- **Unread Mail**: unread messages in your Posta inboxes. "All Accounts" matches Posta's All Inboxes.
-- **Unread Mail in Menu Bar**: the unread count in the menu bar, refreshed every 5 minutes, with the latest unread messages one click away.
+- **Unread Mail**: unread conversations in your Posta inboxes, one row each with its newest unread message. "All Accounts" matches Posta's All Inboxes.
+- **Unread Mail in Menu Bar**: the number of unread conversations in the menu bar, refreshed every 5 minutes, with the latest ones one click away.
 - **New Mail**: opens a new compose window in Posta. Optionally fill in To and Subject.
 
 ## Requirements
@@ -17,7 +17,7 @@ Search and open your mail in Posta, a Gmail client for macOS, from Raycast.
 
 - **Count accounts hidden from All Inboxes** (off by default): Posta's All Inboxes and Dock badge leave out accounts you excluded from All Inboxes, and so do Unread Mail and the menu bar count. Turn this on to include them. Picking an account in the dropdown always shows that account.
 
-Unread counts are messages, like Posta's Dock badge, so they can differ from the thread counts in Posta's sidebar.
+Unread counts are conversations, like Posta's Dock badge. They cover the mail Posta has synced to this Mac, so they can be lower than Posta's own count, which also includes unread conversations Gmail reports that Posta has not downloaded.
 
 ## How it works
 

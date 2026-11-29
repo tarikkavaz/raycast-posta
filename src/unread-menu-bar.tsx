@@ -23,7 +23,7 @@ export default function Command() {
     <MenuBarExtra
       icon={Icon.Envelope}
       title={unread > 0 ? String(unread) : undefined}
-      tooltip={unread === 1 ? "1 unread message in Posta" : `${unread} unread messages in Posta`}
+      tooltip={unread === 1 ? "1 unread conversation in Posta" : `${unread} unread conversations in Posta`}
       isLoading={count.isLoading || latest.isLoading}
     >
       {!hasDatabase ? <MenuBarExtra.Item title="Posta's mail cache was not found" /> : null}
